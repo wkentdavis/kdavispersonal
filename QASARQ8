@@ -1,0 +1,37 @@
+-- SAR 8 DISENROLLMENTS
+-- ---------------------- QA ------------------------
+-- 11/3/2026 checking from her code
+-- her DISENROLLED
+SELECT *
+FROM measures.master_member_month 
+where EXTRACT_DATE = '2026-08-01' AND AGE_ON_APPROVAL <65 and POPULATION_CATEGORY = 'Older Adult' GROUP BY 1;
+
+SELECT  'Q8' AS SARQ, -- MFP DISENROLLMENTS
+	`q8_output`.`YEAR`,
+    `q8_output`.`SEMI_PERIOD`,
+    `q8_output`.`STRAT_VAL` `Pop.`, 
+    SUM(`Older_Adult`) `Older Adult`,
+	SUM(`q8_output`.`Physical_Disability`) `Physical Disability`,
+	SUM(`q8_output`.`I_DD`) `I/DD`,
+    SUM(`q8_output`.`Brain_Injury`) `Brain Injury`,
+    SUM(`q8_output`.`Total`) `Total`
+FROM `measures`.`q8_output`
+WHERE YEAR = 2026 AND SEMI_PERIOD = 1 
+GROUP BY YEAR,SEMI_PERIOD, STRAT_VAL
+ORDER BY CASE STRAT_VAL WHEN 'Re-institutionalization' THEN 1 
+						WHEN 'Death' THEN 2 
+                        WHEN 'Voluntary Disenrollment' THEN 3
+                        WHEN 'Total by population' THEN 4
+                        WHEN 'Total as % of All Current MFP Participants' THEN 5 END;
+-- ONLY ISSUE IS OLDER ADULTS WE HAVE 1 VD, THEY HAVE 1 DEATH, OTHERWISE MATCH.
+-- PERCENTAGES
+-- THEIR 1/4/2/7  AND .57%/1.5%/1.6%/1.24%  SO ACTIVES = 175/266/125/564 CHECK IT: MATCH.
+-- OURS 1/4/2/7 AND .009/.0193/.0385/.0187 = 111/207/52/374  CHECK IT: MATCH.  BUT 200 LESS THAN THEIRS
+-- THEIR DENOM "ACTIVE MFPS" = 566 FROM THEIR Q5
+-- OUR Q5
+SELECT * FROM measures.q5_output where YEAR = 2026 AND SEMI_PERIOD = '1' order by year, semi_period, month_last_date; 
+-- 11/12/2026 checking Allys code for updated Q8 fix
+SELECT * FROM measures.q8_output WHERE YEAR = 2026 AND SEMI_PERIOD = 1 order by 1,2,3; -- 30 ROWS. Only pull the last row
+SELECT * FROM measures.q8_output WHERE YEAR = 2026 AND SEMI_PERIOD = 1 and month(MONTH_LAST_DATE)=6  ORDER by 1,2,3; -- 30 ROWS. Only pull the last row
+-- now check: 0.59%/1.47%/1.56%  Total 1.23%  PASS!
+
